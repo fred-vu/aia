@@ -114,7 +114,7 @@ The terms this manual uses, in alphabetical order, with a pointer to where each 
 : A function the model can call to act or look something up — read a file, search the web, query a database. Tools come from Ruby files (`--tools`), gems (`--require`) or MCP servers. See [Tools](../extending/tools.md).
 
 **Tool approval**
-: The check aia applies before running tools from an MCP server marked `requires_approval:`. Controlled by `--tool-approval`. See [Security](../configuration/security.md#tool-approval).
+: The check aia applies before running a tool from an MCP server configured with `requires_approval: true` or a RubyLLM tool that declares `requires_approval`. This includes skill scripts, which aia marks as requiring approval. Set the approval policy with `--tool-approval` (`tools.approval`). See [Security](../configuration/security.md#tool-approval).
 
 **Tool filter**
 : Automatic narrowing of the tools offered to the model on each turn to those relevant to your prompt. On by default; `--no-auto-tool-filter` turns it off.
