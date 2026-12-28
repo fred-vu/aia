@@ -6,7 +6,7 @@ This page gets AIA installed, connected to at least one model provider, and read
 
 | Requirement | Notes |
 |-------------|-------|
-| **Ruby 4.0.9 or later** | AIA 2.0 will not install on older Rubies. Check with `ruby --version`. |
+| **Ruby 4.0.9 or later** | Check your Ruby version with `ruby --version` before installing AIA. |
 | **An API key** for at least one provider | OpenAI, Anthropic, Google Gemini, and others. Or a local model server (Ollama, LM Studio) and no key at all. |
 | **fzf** *(optional)* | Needed only for fuzzy prompt search (`aia --fuzzy`). |
 
@@ -25,9 +25,7 @@ Check that it worked:
 aia --version
 ```
 
-```text
-2.1.0
-```
+This prints the installed version, for example `2.6.4`.
 
 ## Connect a model provider
 

@@ -1927,6 +1927,10 @@ bundle install
 rake test
 ```
 
+### Release checklist
+
+- [ ] Update the version numbers in `docs/`. Check the [manual overview](docs/index.md) against `lib/aia/version.rb`, the [installation example](docs/getting-started/installation.md) against `aia --version`, and the [chat banner](docs/everyday/chat.md) against `aia --chat`.
+
 ### Areas for Improvement
 
 - Configuration UI for complex setups
