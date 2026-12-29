@@ -168,7 +168,9 @@ These don't call a model. They print information and quit:
 
 ## Stopping AIA
 
-Press ++ctrl+c++ to interrupt AIA at any time. It prints `Interrupted. Exiting...` and exits with status 130. Configuration errors (a missing prompt, a bad file name, an unknown option) exit with status 1 and a message on stderr, so AIA behaves well in scripts.
+Press ++ctrl+c++ to interrupt a one-shot or pipeline run. AIA prints `Interrupted. Exiting...` and exits with status 130. Once a chat starts, ++ctrl+c++ ends the session as described in [Ending a chat](chat.md#ending-a-chat).
+
+Configuration errors (a missing prompt, a bad file name, an unknown option) exit with status 1 and a message on stderr, so AIA behaves well in scripts.
 
 ## Common messages
 

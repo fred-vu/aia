@@ -59,6 +59,8 @@ Any of these ends the session and prints `Chat session ended.`:
 - Press ++enter++ on an **empty line**
 - Press ++ctrl+c++
 
+At the chat prompt, ++ctrl+c++ prints `Chat session ended.` on stdout, then `Exiting AIA application...` on stderr. AIA exits with status 0.
+
 !!! warning "An empty line ends the chat"
     Pressing ++enter++ without typing anything is the same as `exit`. If you hit it by accident, you'll need to start again (your input history is kept, see below).
 
