@@ -139,7 +139,7 @@ The `/verify` directive above gets two independent answers and then reconciles t
 
 ```text
 /ruby Date.today.cwday     # also /rb; needs --allow-ruby-eval
-/say Build finished        # speak text aloud with the macOS say command
+/say Build finished        # speak text aloud with your configured command (say by default)
 ```
 
 `/ruby` is off unless you start AIA with `--allow-ruby-eval`. See [ERB & Shell](erb-and-shell.md#running-ruby-in-chat-ruby).

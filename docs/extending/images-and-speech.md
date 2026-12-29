@@ -29,7 +29,9 @@ aia --paint -o images/lighthouse.md lighthouse    # writes images/lighthouse.png
 
 With `--no-output` nothing is saved. AIA prints the image URL the provider returned instead, or `(image returned no URL)` if the provider sent the image data directly. Keep an output file when you use a model that returns image data rather than a URL.
 
-Everything you know about prompts still applies: [parameters](../prompts/parameters.md), [directives](../prompts/directives.md), [ERB and shell](../prompts/erb-and-shell.md), and [pipelines](../prompts/pipelines.md) (each prompt in a pipeline makes its own image). `--paint` applies to prompts you run from the command line, not to chat sessions.
+Everything you know about prompts still applies: [parameters](../prompts/parameters.md), [directives](../prompts/directives.md), [ERB and shell](../prompts/erb-and-shell.md), and [pipelines](../prompts/pipelines.md). `--paint` applies to prompts you run from the command line, not to chat sessions.
+
+Each step in a pipeline generates an image. When you save the images, every step writes to the same PNG file (`temp.png` by default), so only the last image remains. To keep every image, run the prompts separately and give each one a different output name with `-o`.
 
 ### Image options
 
@@ -111,7 +113,7 @@ AIA runs `speak_command` directly. Use the full path to your script or a command
 
 ### Speaking a single line: `/say`
 
-In a chat, `/say` speaks the text you give it using the macOS `say` command and your `--voice`. Nothing is sent to the model:
+In a chat, `/say` reads your text aloud using `audio.speak_command`. The default is the macOS `say` command, which uses your `--voice` setting. If you configure a custom command, AIA plays the audio file it writes. Nothing is sent to the chat model:
 
 ```text
 > /say The build is finished.
