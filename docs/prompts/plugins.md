@@ -86,8 +86,10 @@ Summarize <%= recent_commits(3) %>
 
 The same methods can be called from the `/ruby` directive when it is enabled with `--allow-ruby-eval`. See [ERB & Shell](erb-and-shell.md#running-ruby-in-chat-ruby).
 
-!!! warning "Plugin methods take priority over parameter names"
-    If a plugin defines a method with the same name as one of a prompt's parameters, `<%= name %>` calls the plugin method and the parameter value is never used. The same applies to directives: a plugin method named `include` or `webpage` replaces that directive inside ERB. Give plugin methods distinctive names.
+!!! warning "Name clashes in ERB"
+    When a parameter and a plugin method share a name, the parameter takes priority in ERB unless you pass arguments. For example, if you declare a `recent_commits` parameter, `<%= recent_commits %>` renders its value. `<%= recent_commits(3) %>` calls the plugin method with `3`.
+
+    A plugin method named `include` or `webpage` replaces that directive inside ERB. Give plugin methods names that differ from both parameters and directives.
 
 ## Checking what is loaded
 
