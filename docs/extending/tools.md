@@ -20,15 +20,18 @@ Some of the tools it provides:
 
 | Tool name | What it does |
 |-----------|--------------|
-| `current_date_time_tool` | Current date, time and time zone |
-| `system_info_tool` | OS, CPU, memory and disk details |
-| `dns_tool` | DNS lookups |
-| `cron_tool` | Parse and explain cron expressions |
+| `current_date_time` | Current date, time and time zone |
+| `system_info` | OS, CPU, memory and disk details |
+| `dns` | DNS lookups |
+| `cron` | Parse and explain cron expressions |
 | `calculator` | Arithmetic |
-| `weather_tool` | Weather lookups |
-| `disk_tool` | File and directory operations |
-| `clipboard_tool` | Read or write the system clipboard |
-| `doc_tool`, `database_tool`, `browser_tool`, `computer_tool`, ... | More specialised tools |
+| `disk`, `disk_file_read`, `disk_file_write` | File and directory operations |
+| `clipboard` | Read or write the system clipboard |
+| `doc`, `database` | Read documents and query databases |
+| `computer` | Control the computer |
+| `eval`, `eval_ruby`, `eval_python`, `eval_shell` | Run code or shell commands |
+
+Run `aia --rq shared_tools --list-tools` to see the full list and the exact names available in your session.
 
 To load several gems, separate them with commas (`--rq shared_tools,my_tools`) or repeat the option. To load gems every time, put them in your config file:
 
@@ -39,7 +42,7 @@ require_libs:
 ```
 
 !!! warning "Some tools act on your machine"
-    Tools such as `disk_tool`, `computer_tool` and `eval_tool` can change files or run code. Load only the tools you trust, and use `--allowed-tools` to keep the list short. See [Security](../configuration/security.md).
+    Tools such as `disk`, `computer`, `eval` and `eval_shell` can change files or run code. Load only the tools you trust, and use `--allowed-tools` to keep the list short. See [Security](../configuration/security.md).
 
 ## Loading your own tool files
 
@@ -148,16 +151,19 @@ Large tool collections can confuse a model, and some models stop calling tools a
 ```bash
 # Only these tools
 aia --rq shared_tools \
-    --allowed-tools current_date_time_tool,system_info_tool,dns_tool \
+    --allowed-tools current_date_time,system_info,dns \
     my_prompt
 
-# Everything except these
-aia --rq shared_tools --rejected-tools computer_tool,eval_tool --chat
+# Exclude computer and all four eval tools
+aia --rq shared_tools --rejected-tools computer,eval --chat
 ```
+
+Use the names printed by `--list-tools`. For example, the Ruby class `DnsTool` has the tool name `dns`.
 
 The short forms are `--at` and `--rt`. A few details:
 
-- Matching is a **case-insensitive substring** match on the tool name, so `--allowed-tools date` keeps `current_date_time_tool`.
+- Matching is a **case-insensitive substring** match on the tool name. For example, `--allowed-tools date` keeps `current_date_time`, and `--rejected-tools eval` removes `eval`, `eval_ruby`, `eval_python` and `eval_shell`.
+- AIA silently ignores entries that match no tool name. To check which tools remain, run `aia --rq shared_tools --rejected-tools computer,eval --list-tools`.
 - Both options take comma-separated lists and can be repeated.
 - If you use both, `--allowed-tools` is applied first and `--rejected-tools` then removes from what's left.
 - The crew-management tools are filtered like any other tool. `--allowed-tools` drops them unless one of your terms matches their names (for example `recruit` or `reskill`), and then the chief can't [recruit crewmates](crews.md#letting-the-chief-recruit) on its own.
@@ -172,7 +178,7 @@ In a chat session AIA picks the tools that fit each turn. It compares your messa
 - To see which tools were chosen for each turn, run with `--verbose` or `--debug`:
 
   ```text
-  Filtered tools (2): current_date_time_tool, dns_tool
+  Filtered tools (2): current_date_time, dns
   ```
 
 - Turn it off to always send every allowed tool:
