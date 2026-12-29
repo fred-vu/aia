@@ -4,7 +4,7 @@ In a chat, a few directives change how AIA handles your **next** message: double
 
 ## How the modes work
 
-Type the directive on its own line, then send your message:
+In a chat session (`--chat`), type the directive on its own line, then send your message:
 
 ```text
 > /verify
@@ -14,7 +14,7 @@ Verification mode enabled for next prompt.
 
 - Each mode applies to **one** message and then switches off.
 - Only one mode can be set at a time. A second mode directive replaces the first.
-- These modes work only in chat sessions (`--chat`).
+- For a one-shot run or a pipeline step, set `mode:` in the prompt file's [front matter](../prompts/prompt-files.md#front-matter-keys).
 - If a mode can't run, AIA handles the message normally. Some modes say so first; others, such as `/debate` with fewer than two robots or `/concurrent` with fewer than two server groups, just answer normally. If a mode fails part-way, AIA prints `... failed: <reason>. Falling back to normal mode.`
 
 | Directive | Alias | What happens to the next message |
@@ -26,6 +26,25 @@ Verification mode enabled for next prompt.
 | `/delegate` | `/del` | The chief plans steps, assigns them to crewmates, and they work through them in order |
 | `/concurrent` | `/conc` | Your MCP servers are split across robots that work at the same time (see [MCP Servers](mcp.md#running-servers-concurrently)) |
 | `/orchestrate` | `/orch` | A three-level build from a requirements document |
+
+### Modes from a prompt file
+
+Save this prompt as `~/.prompts/microservices.md`:
+
+```markdown
+---
+mode: debate
+---
+Should a small team adopt microservices from day one?
+```
+
+Run it with two models to start a debate:
+
+```bash
+aia -m gpt-4o-mini,claude-haiku-4-5 microservices
+```
+
+In a [pipeline](../prompts/pipelines.md), each step can request its own mode. Use the directive name without the slash: `debate`, `verify`, `decompose`, `delegate`, `spawn`, `orchestrate` or `concurrent`. AIA rejects unknown names. With `--paint`, AIA skips the requested mode and generates an image.
 
 ## `/verify`: get a second opinion
 
