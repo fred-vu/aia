@@ -123,6 +123,8 @@ Tools and MCP servers are turned off while AIA replays or summarizes, so the tra
 
 Several models means several bills. Add `--tokens` to see token counts and response time after each turn, or `--cost` to see the price as well. See [Output and History](../everyday/output-and-history.md).
 
+In chat, the [**Sim** column](../everyday/output-and-history.md#similarity-in-multi-model-chat) shows how closely each answer's wording matches the first model's.
+
 ## See also
 
 - [Choosing Models](../everyday/models.md)

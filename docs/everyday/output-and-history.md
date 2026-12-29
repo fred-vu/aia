@@ -105,6 +105,12 @@ Prices come from the RubyLLM model catalog. When a model has no price listed (lo
 
 With [several models](../extending/multi-model.md), you get one row per model under a **Multi-Model Token Usage** heading, plus a `TOTAL` row. Time in the total row is the slowest model's, because the models run in parallel.
 
+### Similarity in multi-model chat
+
+When several models answer a chat message, the **Sim** column compares each answer with the first model's answer. The first row shows `ref` for the reference answer. Each other row shows a percentage, and the `TOTAL` cell stays blank.
+
+A higher percentage means the answers use more of the same words. AIA compares wording using TF-IDF cosine similarity, so two models can agree and still score low if they phrase their answers differently. Read both answers to see where they differ.
+
 ### A whole session as CSV: `/cost`
 
 In a chat, `/cost` prints one CSV row per turn so far (one per model in a multi-model turn, and one for each other robot that ran, such as a crewmate the chief asked or a `/debate` robot), plus a totals row, with the columns `model,input_tokens,output_tokens,total_tokens,cost,elapsed` (and `purpose` when a row was not the conversation itself, such as `compaction` for `/compact`'s summaries). A resumed session starts these figures from zero. The CSV is also appended to the output file, so it's easy to pull into a spreadsheet.
