@@ -20,7 +20,9 @@ Use a <%= tone %> tone. Keep it to two sentences.
 In the body, `<%= name %>` is replaced by the parameter's value. Parameters use ERB syntax. The `[NAME]` placeholders from AIA 1.x are not supported. See [Migrating Prompts](../appendix/migrating-prompts.md) to convert older prompts.
 
 !!! tip "Naming"
-    Use lowercase `snake_case` names such as `file_name` or `target_audience`. A name that starts with a capital letter is read by ERB as a Ruby constant, and the prompt fails to render. Also avoid names of Ruby's built-in methods, such as `format`, `test`, `select`, `open` or `print`: `<%= format %>` calls Ruby's method instead of reading your parameter, and the prompt fails with an `ArgumentError`.
+    Use lowercase `snake_case` names such as `file_name` or `target_audience`. A name that starts with a capital letter is read by ERB as a Ruby constant, and the prompt fails to render.
+
+    A parameter can share a name with a Ruby method such as `format`, `test`, `select`, `open` or `print`. If you declare `format: json` under `parameters:`, `<%= format %>` renders `json`. With arguments, `<%= format("%05d", 42) %>` calls Ruby's method and renders `00042`.
 
 ## Answering the questions
 
