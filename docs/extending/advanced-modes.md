@@ -88,19 +88,33 @@ aia --chat -m gpt-4o-mini,claude-haiku-4-5
 ```text
 > /debate
 > Should a small team adopt microservices from day one?
+
 Debate between Tobor, Zen...
-  Round 1: Tobor...
-  Round 1: Zen...
+
+  Round 1: Tobor and Zen responding...
+
+Round 1 · Zen:
+   ...
+
+Round 1 · Tobor:
+   ...
+
+  Round 2: Tobor and Zen responding...
   ...
+
   Converged in round 3.
 ```
 
-You get every round, labelled by robot:
+The robots answer concurrently. AIA shows each reply as it arrives, so the order can vary from round to round.
+
+With `--output`, AIA saves the full debate as Markdown, with each round in crew order.
 
 ```text
-### Round 1
+AI: ### Round 1
 **Tobor**: ...
+
 **Zen**: ...
+
 ### Round 2
 ...
 ```
