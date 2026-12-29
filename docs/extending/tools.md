@@ -104,7 +104,7 @@ Some tips:
 - **Write the description for the model.** The model chooses tools by their descriptions, and AIA's automatic tool filter (below) matches your prompt against them too. Say plainly what the tool does and when to use it.
 - **Return data, not prose.** A Hash or String is fine; the model turns it into an answer.
 - **Raise or return an error message when something goes wrong.** The model sees the error and can explain it or try again.
-- A tool can define an `available?` method. If it returns `false`, AIA skips the tool at startup and prints `Info: Tool '<name>' is not available, skipping`.
+- A tool can define an `available?` method. If it returns `false`, AIA silently skips the tool at startup. Use `aia --list-tools` to see which tools loaded. With `--debug`, AIA prints `Info: Tool '<name>' is not available, skipping` to stderr for each tool skipped this way.
 
 See the [RubyLLM tools guide](https://rubyllm.com/guides/tools) for parameter types and other details.
 
