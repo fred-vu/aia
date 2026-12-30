@@ -134,7 +134,7 @@ audit:
   db: ~/.config/aia/audit.db   # needs: gem install robot_lab-audit
 ```
 
-Every robot run, LLM call and tool call goes into that SQLite file, prompts and tool output included. See [Optional extension gems](../extending/extension-gems.md#audit-log-robot_lab-audit).
+Every robot run and tool call goes into that SQLite file, prompts and tool output included. See [Optional extension gems](../extending/extension-gems.md#audit-log-robot_lab-audit).
 
 ### Keep prompts in a project or a synced folder
 

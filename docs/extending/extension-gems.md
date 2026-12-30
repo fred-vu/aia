@@ -4,7 +4,7 @@ AIA's robots are [robot_lab](https://github.com/MadBomber/robot_lab) robots, and
 
 | Gem | Turned on by | What it adds |
 |---|---|---|
-| `robot_lab-audit` | `audit.db` (`--audit-db PATH`) | A SQLite log of every robot run, LLM call and tool call |
+| `robot_lab-audit` | `audit.db` (`--audit-db PATH`) | A SQLite log of every robot run and tool call |
 | `robot_lab-document_store` | `/index` and `/recall`; `skills.mode: auto` | A document index for the session; skills matched to each message |
 | `robot_lab-durable` | `memory.durable` (`--durable-memory`) | Knowledge the robots record and recall across sessions |
 | `robot_lab-sandbox` | `sandbox.enabled` (`--sandbox`) | OS-level confinement for AgentSkill scripts |
@@ -34,7 +34,9 @@ audit:
   db: ~/.config/aia/audit.db
 ```
 
-With `audit.db` set, AIA turns the gem on once, at startup, before any robot is built. Its hook goes on robot_lab's global hook registry, like the handlers of the [`hooks:`](hooks.md) list, so every robot AIA runs is recorded: the chief, crewmates and recruits, `/spawn` specialists, the robots of the special modes, and every robot of a rebuilt crew. Each run, LLM call and tool call becomes a row, with the robot's name, the input and output, any error and how long it took.
+With `audit.db` set, AIA turns the gem on once, at startup, before any robot is built. Its hook goes on robot_lab's global hook registry, like the handlers of the [`hooks:`](hooks.md) list, so every robot AIA runs is recorded: the chief, crewmates and recruits, `/spawn` specialists, the robots of the special modes, and every robot of a rebuilt crew. Each robot run and each tool call gets its own row, with the robot's name, the input and output, any error and how long it took.
+
+The audit log has no separate row for each LLM request. For example, if a robot makes three LLM requests and calls two tools in one run, `audit_events` contains one `robot_run` row and two `tool_call` rows for that run.
 
 The file is created with mode 0600 in a directory created 0700 when it does not exist. **It holds your prompts, the models' answers and what every tool returned** (file contents, command output, web pages), so keep it private and delete it when you no longer need it. See [What aia writes to disk](../configuration/security.md#what-aia-writes-to-disk).
 

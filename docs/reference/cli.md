@@ -595,7 +595,7 @@ Settings that turn on an optional robot_lab extension gem. Each needs its gem in
 
 ### `--audit-db PATH`
 
-Record every robot run, LLM call and tool call in the SQLite file `PATH` with `robot_lab-audit`. The file holds your prompts and what tools returned; it is created mode 0600.
+Record every robot run and tool call in the SQLite file `PATH` with `robot_lab-audit`. The file holds your prompts and what tools returned; it is created mode 0600.
 
 | Default | Config key | Env |
 |---|---|---|
