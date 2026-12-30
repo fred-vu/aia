@@ -144,7 +144,7 @@ The chief has two built-in tools for managing the crew: one to **recruit** a rob
   each using the matching skill, then have them review lib/payment.rb.
 ```
 
-The chief may recruit the members itself. Run `/robots` to see what it created. These tools show up in `/tools` as `AIA::RecruitRobotTool` and `AIA::ReskillRobotTool`. If you limit tools with `--allowed-tools`, include `recruit` and `reskill` in the list or the chief loses them.
+The chief may recruit the members itself. Run `/robots` to see what it created. In `/tools`, look for `aia--recruit_robot` and `aia--reskill_robot`. If you use `--allowed-tools`, include `recruit` and `reskill` to keep both tools available to the chief.
 
 ## Recruits versus spawned specialists
 

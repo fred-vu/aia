@@ -10,6 +10,8 @@ module AIA
     # with its +tool_name+ ("dns"), not its Ruby constant name
     # ("SharedTools::Tools::DnsTool"): robot_lab instantiates tool classes,
     # so allowlists and per-turn tool filters must use that name to match.
+    # A tool name can include a namespace prefix, as in "aia--recruit_robot"
+    # for AIA::RecruitRobotTool.
     def tool_name(tool)
       if tool.is_a?(Class)
         tool.respond_to?(:tool_name) ? tool.tool_name : tool.name
