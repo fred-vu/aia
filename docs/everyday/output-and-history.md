@@ -113,13 +113,13 @@ In a chat, `/cost` prints one CSV row per turn so far (one per model in a multi-
 
 AIA has three logs:
 
-| Log | Records |
-|-----|---------|
-| `aia` | AIA's own activity, including the full configuration at startup (at debug level) |
-| `llm` | Requests to and responses from model providers |
-| `mcp` | Connections to [MCP servers](../extending/mcp.md) |
+| Log | Records | Default destination |
+|-----|---------|---------------------|
+| `aia` | AIA's own activity, including the full configuration at startup (at debug level) | `STDERR` |
+| `llm` | Requests to and responses from model providers | `STDERR` |
+| `mcp` | Connections to [MCP servers](../extending/mcp.md) | `~/.config/aia/logs/mcp.log` |
 
-By default all three go to standard output and only show warnings and errors.
+All three logs default to `warn` (warnings and higher). When you pipe or redirect standard output, the answer stays free of log messages by default.
 
 | Option | Effect |
 |--------|--------|
@@ -150,7 +150,7 @@ logger:
     level: warn
 ```
 
-`file` can be a path, `STDOUT` or `STDERR`. The `aia` and `llm` logs default to `STDERR`, so they stay out of an answer you pipe or redirect. `--log-level` and `--log-to` override these settings for one run. In a chat you can change log levels on the fly with `/config`, for example `/config logger.llm.level debug`.
+`file` can be a path, `STDOUT` or `STDERR`. By default, `aia` and `llm` write to `STDERR` and `mcp` writes to `~/.config/aia/logs/mcp.log`. `--log-level` and `--log-to` override these settings for one run. In a chat you can change log levels on the fly with `/config`, for example `/config logger.llm.level debug`.
 
 ## Saving your settings
 
