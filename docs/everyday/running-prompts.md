@@ -107,10 +107,16 @@ See [Chat Sessions](chat.md).
 
 ## Running several prompts in a row
 
-Use `--pipeline` (`-p`) or `--next` (`-n`) to run more than one prompt, each building on the last. Give the first prompt ID on the command line as usual; outside `--chat`, `--pipeline` on its own stops with `A prompt ID is required…`:
+Use `--pipeline` (`-p`) or `--next` (`-n`) to run more than one prompt, each building on the last. If you omit the prompt ID, AIA starts with the first ID in `--pipeline`. Both commands below run `extract`, `summarize` and `translate` in that order.
 
 ```bash
 aia extract --pipeline summarize,translate report.txt
+aia --pipeline extract,summarize,translate report.txt
+```
+
+With `--next`, you can add one prompt at a time.
+
+```bash
 aia extract --next summarize report.txt
 ```
 
