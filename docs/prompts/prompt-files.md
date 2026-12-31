@@ -17,7 +17,9 @@ No prompt named 'code-review' in /Users/you/.prompts (and no file by that name).
 Did you mean: code_review?
 ```
 
-Prompt IDs can include subfolders and hyphens: `~/.prompts/dev/code-review.md` is `dev/code-review`. An ID that starts with `/`, `./`, `../` or `~/` is a path to a prompt file anywhere on disk; `.md` is optional.
+Prompt IDs can include subfolders and hyphens. The ID for `~/.prompts/dev/code-review.md` is `dev/code-review`.
+
+For a file outside the prompts directory, use a path starting with `/`, `./`, `../` or `~/` in `--pipeline`, `--next` or the `next:` and `pipeline:` front-matter keys. AIA resolves relative paths from the working directory and adds `.md` if the path has no extension. For example, `aia -p ./drafts/idea` runs `./drafts/idea.md`.
 
 If the first argument names a file that exists in your current directory, AIA treats it as a context file rather than a prompt ID. Context files alone aren't enough to run: unless you add `--chat` (or the file is an [executable prompt](executable-prompts.md)), AIA stops with `A prompt ID is required…`. See [Context Files & Piping](../everyday/context-and-piping.md).
 

@@ -27,7 +27,9 @@ aia summarize report.txt
 aia code_review lib/*.rb
 ```
 
-Prompt files can live in subfolders, and their names can contain hyphens. `~/.prompts/dev/code-review.md` has the ID `dev/code-review`. You can also name a prompt file by its path, starting with `/`, `./`, `../` or `~/`, such as `aia ./drafts/idea.md`.
+Prompt files can live in subfolders, and their names can contain hyphens. `~/.prompts/dev/code-review.md` has the ID `dev/code-review`.
+
+To run a prompt file outside your prompts directory, pass its path to `--pipeline` (`-p`). For example, `aia -p ./drafts/idea.md` runs that file as the only prompt. With `aia ./drafts/idea.md`, AIA treats the existing file as context and asks for a prompt ID.
 
 Use a different prompts directory for one run with `--prompts-dir DIR`, or permanently with `AIA_PROMPTS__DIR` or `prompts.dir` in the config file.
 
@@ -107,7 +109,7 @@ See [Chat Sessions](chat.md).
 
 ## Running several prompts in a row
 
-Use `--pipeline` (`-p`) or `--next` (`-n`) to run more than one prompt, each building on the last. Give the first prompt ID on the command line as usual; outside `--chat`, `--pipeline` on its own stops with `A prompt ID is required…`:
+Use `--pipeline` (`-p`) or `--next` (`-n`) to run more than one prompt, each building on the last. If you omit the positional prompt ID, AIA starts with the first pipeline entry.
 
 ```bash
 aia extract --pipeline summarize,translate report.txt
