@@ -766,7 +766,7 @@ Review this login controller for vulnerabilities: <%= insert 'app/controllers/se
 /task TITLE
 ```
 
-Creates a TrakFlow task with the given title. Like `/plan`, it needs an initialized TrakFlow project.
+Creates a TrakFlow task with the given title. As with `/plan`, AIA starts TrakFlow on first use and creates a project if none exists.
 
 ```text
 /task Add retry logic to the webhook sender

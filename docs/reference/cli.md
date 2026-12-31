@@ -64,7 +64,7 @@ aia --fuzzy --chat
 
 ### `--track-pipeline`
 
-Record each step of a pipeline as a task in [TrakFlow](../extending/advanced-modes.md). It only takes effect when the current directory holds an initialized TrakFlow project; otherwise the pipeline runs untracked.
+Record each step of a pipeline as a task in [TrakFlow](../extending/advanced-modes.md). AIA starts TrakFlow for the run. If it finds no `.trak_flow` directory in the current directory or its parents, it creates one in the current directory. If TrakFlow cannot start, the pipeline runs untracked.
 
 | Default | Config key | Env |
 |---|---|---|
