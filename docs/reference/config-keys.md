@@ -290,7 +290,7 @@ Each of these turns on a robot_lab extension gem that is not installed with AIA.
 
 | Key | Type | Default | Env | CLI | Meaning |
 |---|---|---|---|---|---|
-| `audit.db` | path | unset | `AIA_AUDIT__DB` | `--audit-db PATH` | SQLite file where `robot_lab-audit` records every robot run, LLM call and tool call, prompts and tool output included. Created mode 0600 in a 0700 directory. Empty or unset: no audit log. |
+| `audit.db` | path | unset | `AIA_AUDIT__DB` | `--audit-db PATH` | SQLite file where `robot_lab-audit` records every robot run, LLM call and tool call, prompts and tool output included. aia creates a new database file with mode `0600` and a new directory with mode `0700`. An existing directory or database file keeps its mode. Empty or unset: no audit log. |
 | `memory.durable` | boolean | `false` | `AIA_MEMORY__DURABLE` | `--[no-]durable-memory` | Give the robots of the conversation `robot_lab-durable`'s long-term memory tools and hook. Works alongside `learnings`, not instead. |
 | `sandbox.enabled` | boolean | `false` | `AIA_SANDBOX__ENABLED` | `--[no-]sandbox` | Load `robot_lab-sandbox` and turn on robot_lab's sandbox for AgentSkill scripts. The limits are robot_lab's own `sandbox.*` settings. Stops AIA when the gem is missing. |
 
