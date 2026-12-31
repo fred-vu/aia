@@ -228,7 +228,7 @@ Each server has a `name` and either a `command` (with `args`, `env`) for a local
 | Key | Type | Default | Env | CLI | Meaning |
 |---|---|---|---|---|---|
 | `paths.aia_dir` | path | `~/.config/aia` | `AIA_PATHS__AIA_DIR` | — | aia's own directory. It holds the model list (`models.json`) and, unless `sessions.dir` is set, saved chat sessions (`sessions/`). Chat history falls back to `<aia_dir>/chat_history` when `output.history_file` is unset. |
-| `paths.plugins_dir` | path | unset | `AIA_PLUGINS_DIR` | `--plugins-dir` | Directory of Ruby plugin files. See [Plugins](../prompts/plugins.md). |
+| `paths.plugins_dir` | path | unset | `AIA_PLUGINS_DIR` or `AIA_PATHS__PLUGINS_DIR` | `--plugins-dir` | Directory of Ruby plugin files. See [Plugins](../prompts/plugins.md). |
 
 ## `model_aliases`, `model_switch_history`
 

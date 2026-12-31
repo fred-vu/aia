@@ -2,14 +2,15 @@
 
 Environment variables let you set aia's options per shell, per project (with a tool like direnv) or per command, without touching a config file. They also carry your provider API keys.
 
-## Setting any config key: `AIA_*`
+## Setting config keys with `AIA_*`
 
-Every key in the configuration can be set with an environment variable. Take the key's dotted path, write it in capitals, join the levels with `__` (two underscores), and put `AIA_` in front:
+For most settings, take the key's dotted path, write it in capitals, join the levels with `__` (two underscores), and put `AIA_` in front. For `mcp_servers`, use a single [JSON array](#aia_mcp_servers) in `AIA_MCP_SERVERS`.
 
 | Config key | Environment variable |
 |---|---|
 | `llm.temperature` | `AIA_LLM__TEMPERATURE` |
 | `prompts.dir` | `AIA_PROMPTS__DIR` |
+| `paths.plugins_dir` | `AIA_PATHS__PLUGINS_DIR` |
 | `output.file` | `AIA_OUTPUT__FILE` |
 | `flags.tokens` | `AIA_FLAGS__TOKENS` |
 | `logger.llm.level` | `AIA_LOGGER__LLM__LEVEL` |
@@ -67,7 +68,7 @@ export AIA_MODEL=ollama/llama3.2                  # provider prefix
 
 ### `AIA_PLUGINS_DIR`
 
-The plugins directory (config key `paths.plugins_dir`). Note the name: it is `AIA_PLUGINS_DIR`, not `AIA_PATHS__PLUGINS_DIR`. `--plugins-dir` wins over it. Like `AIA_MODEL`, it still applies when you use `-c`. See [Plugins](../prompts/plugins.md).
+Both `AIA_PATHS__PLUGINS_DIR` and `AIA_PLUGINS_DIR` set `paths.plugins_dir`. If you set both, `AIA_PLUGINS_DIR` wins. With `-c FILE`, aia ignores `AIA_PATHS__PLUGINS_DIR` and still applies `AIA_PLUGINS_DIR` over the file's setting. The `--plugins-dir` option takes precedence over both variables. See [Plugins](../prompts/plugins.md).
 
 ```bash
 export AIA_PLUGINS_DIR=~/.config/aia/plugins
