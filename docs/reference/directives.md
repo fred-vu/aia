@@ -110,15 +110,17 @@ AIA replies `Recruited 'critic' into the crew (openai/gpt-4o).` If it can't add 
 
 Lists models with their provider, input price per million tokens, context window, modalities and capabilities.
 
-- A plain term (or `+term`) keeps the models whose entry contains it.
+- A plain term (or `+term`) matches text in a model's entry. With several plain terms, the registry requires all of them. A provider's live list requires only one.
 - `-term`, `~term` or `!term` removes the models whose entry contains it.
-- A term with `_to_`, such as `text_to_image`, filters by modality.
+- In the registry, a term with `_to_`, such as `text_to_image`, filters by modality.
 - If your current model has a `provider/` prefix, AIA asks that provider for its live model list instead.
 
 ```text
 /models claude -haiku
 /am text_to_image
 ```
+
+For example, `/models claude sonnet` matches entries containing both words in the registry and either word in a provider's live list.
 
 ## /checkpoint
 
@@ -280,6 +282,8 @@ The change lasts for the rest of the session only. Model settings such as `tempe
 **Use in:** Chat · **Chat output:** Shown
 
 Prints a CSV table of the session's turns. It shows the model, input, output and total tokens, the cost and the elapsed time for each turn, followed by a `TOTAL` row. If an output file is set, the CSV is also appended to it.
+
+The first six columns are `model`, `input_tokens`, `output_tokens`, `total_tokens`, `cost` and `elapsed`. If a multi-model turn scored its answers against each other, AIA adds a `similarity` column after `elapsed` and before any `purpose` column.
 
 Every robot that ran is included, not only the one that answered you: a crewmate the chief asked through a tool, `/spawn` specialists, the robots of `/debate`, `/delegate`, `/decompose` and `/orchestrate`, their planning probes, the `/compact` summarizer and a `/model` history replay. A multi-model turn has a row per model. Runs that report no tokens are left out. A tool loop is counted by its last request (robot_lab reports the tokens of the final response), and `/compare` is not counted.
 
