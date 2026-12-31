@@ -22,7 +22,7 @@ A prompt ID is required unless you use --chat, --fuzzy, --pipeline or --role, pi
 ```
 
 !!! note "Option values"
-    An option that takes a list (`--pipeline`, `--skill`, `--tools`, `--allowed-tools`, `--mcp-use` …) takes it comma-separated, with no spaces unless you quote it. Options that add to a list (`-m`, `-s`, `-n`, `-p`, `--rq`, `--at`, `--rt`, `--mcp`, `--mu`, `--ms`) can be repeated.
+    An option that takes a list (`--pipeline`, `--skill`, `--tools`, `--allowed-tools`, `--mcp-use` …) takes it comma-separated, with no spaces unless you quote it. Options that add to a list (`-m`, `-s`, `-n`, `-p`, `--rq`, `--hook`, `--tools`, `--at`, `--rt`, `--mcp`, `--mu`, `--ms`) can be repeated.
 
 !!! info "Reading the tables"
     **Config key** is the dotted path in `~/.config/aia/aia.yml` (see [Configuration Keys](config-keys.md)). **Env** is the matching environment variable (see [Environment Variables](../configuration/environment.md)). A dash means the option has no persistent equivalent.
@@ -216,7 +216,7 @@ The model, or models, to use. Format: `MODEL[=ROLE][,MODEL[=ROLE]]...`
 - With an explicit provider: `-m ollama/llama3.2`
 - A bare provider name is that provider's default model: `-m claude_code` means `claude_code/default`. This is the usual way to name an agent CLI provider (Claude Code, Codex, Copilot).
 - Several models run the same prompt in parallel: `-m gpt-4o,claude-sonnet-4-6`. See [Multi-Model & Consensus](../extending/multi-model.md).
-- `=ROLE` gives that model its own [role](../everyday/roles-and-skills.md): `-m gpt-4o=architect,claude-sonnet-4-6=reviewer`. The role file must exist, or aia stops with `ERROR: Role file not found` and lists the roles it found.
+- `=ROLE` gives that model its own [role](../everyday/roles-and-skills.md): `-m gpt-4o=architect,claude-sonnet-4-6=reviewer`. If the role file is missing, aia stops with `Role file not found: …` and lists any available roles.
 - The same model can appear more than once, with different roles.
 
 | Default | Config key | Env |
@@ -311,7 +311,7 @@ aia -a -o journal.md daily_reflection
 
 ### `--[no-]history-file [FILE]`
 
-The file that holds the lines you type at the chat prompt, so the up-arrow recalls earlier input across sessions (the last 50 lines are loaded). When it grows past 10 MB aia renames it to `FILE.1` and starts a new one. `--no-history-file` turns chat input history off.
+Use the up-arrow at the chat prompt to recall input from earlier sessions. After each nonblank input, aia rewrites the history file with the last 50 entries. It loads only the last 50 lines when you resume chat. If the file exceeds 10 MB at session startup, aia renames it to `FILE.1`. `--no-history-file` turns chat input history off.
 
 | Default | Config key | Env |
 |---|---|---|
@@ -1020,6 +1020,8 @@ Configured MCP servers:
     command: npx -y @modelcontextprotocol/server-filesystem /Users/you/projects
 ```
 
+With `--mcp-use` or `--mcp-skip` in effect, the heading reads `Active MCP servers:` instead. If the list is empty, aia prints `No MCP servers configured.`
+
 ### `--mu`, `--mcp-use NAMES`
 
 Use only these MCP servers (comma-separated names). aia warns about names that are not configured.
@@ -1058,7 +1060,7 @@ Print the option summary and exit.
 
 ## Exit status
 
-aia exits with status `1` for an unknown option, a missing or invalid value (`-t hot`, `--tool-approval maybe`), a `-m MODEL=ROLE` whose role file is missing, a configuration error (such as a missing prompt or config file), or a failed `--list-models`. Each prints a one-line `ERROR:` message.
+aia exits with status `1` for an unknown option, a missing or invalid value (`-t hot`, `--tool-approval maybe`), a `-m MODEL=ROLE` whose role file is missing, a configuration error (such as a missing prompt or config file), or a failed `--list-models`. Each prints a message on standard error. Option parser errors start with `ERROR:` and include a second line pointing to `--help`. A missing config file also produces an `ERROR:` message. A missing prompt or role file produces a message without that prefix. The role message can span several lines.
 
 Outside a chat session, aia also exits with status `1` when a prompt's LLM call fails (a bad API key, a rate limit, a provider outage, an unconfigured provider): the error is printed to stderr instead of being shown as the answer. In a chat session (`--chat`) the error is shown and the session continues.
 
