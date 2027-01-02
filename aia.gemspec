@@ -12,13 +12,13 @@ Gem::Specification.new do |spec|
                       'MCP servers, and any RubyLLM provider including coding-agent CLIs.'
   spec.description  = <<~DESC
     AIA runs large language models from the terminal. Prompts are Markdown files with YAML front matter: parameters
-    that AIA asks for, directives such as /include and /shell, ERB and shell expansion, and keys that pick the model,
+    that AIA asks for, ERB directives such as include and insert, shell expansion, and keys that pick the model,
     temperature or a special mode. Run a prompt once, chain prompts into a pipeline, make a prompt file executable,
     or open an interactive chat with history, checkpoints and skills.
 
     Every session is a crew of robots built on robot_lab. Name several models to compare them side by side, ask for a
     consensus or a debate, have two independent answers reconciled with /verify, or decompose and delegate work to
-    specialists. Robots use RubyLLM tools and MCP servers through ruby_llm 2.1's built-in client, with per-tool
+    specialists. Robots use RubyLLM tools and MCP servers through ruby_llm's built-in MCP client, with per-tool
     approval and automatic tool filtering. Any provider RubyLLM registers can be used, local or remote, plus optional
     ruby_llm-providers-* gems that run Claude Code, Codex or GitHub Copilot as models. Requires Ruby 4.0.9 or newer.
   DESC
@@ -57,7 +57,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency 'myway_config'               # AIA-specific config (CLI settings, prompts, UI)
   spec.add_dependency 'prompt_manager', '~> 1.2'   # Prompt parsing/directive DSL
   spec.add_dependency 'lumberjack', '~> 2.1'       # Structured logging, 3 loggers (aia, llm, mcp); 2.x API (LogFile shift_age/autoflush)
-  spec.add_dependency 'activesupport'              # Required by robot_lab (missing from its gemspec)
+  spec.add_dependency 'activesupport'              # amazing_print's ActiveSupport extension needs Object#try (see lib/aia/session.rb)
   spec.add_dependency 'simple_flow'
   spec.add_dependency 'trak_flow'
 
