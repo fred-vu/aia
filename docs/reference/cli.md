@@ -1030,7 +1030,7 @@ Use only these MCP servers (comma-separated names). aia warns about names that a
 
 ### `--ms`, `--mcp-skip NAMES`
 
-Use every configured MCP server except these. Ignored when `--mcp-use` is given.
+Skip these MCP servers (comma-separated names). AIA applies `--mcp-skip` after `--mcp-use`, so it skips any server named in both lists.
 
 | Default | Config key | Env |
 |---|---|---|
