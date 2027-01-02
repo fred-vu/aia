@@ -360,7 +360,9 @@ The subdirectory of the prompts directory that holds role files.
 
 ### `-r`, `--role ROLE_ID`
 
-Put a role in front of the prompt. `ROLE_ID` is a file in the roles directory (`-r ruby_expert` reads `~/.prompts/roles/ruby_expert.md`) or a path to a file (`-r ./roles/reviewer.md`). With `--chat`, the role becomes part of the session's system prompt. Outside chat you still need a prompt ID: `aia -r tutor` on its own stops with `A prompt ID is required …`. See [Roles & Skills](../everyday/roles-and-skills.md).
+`ROLE_ID` is a file in the roles directory (`-r ruby_expert` reads `~/.prompts/roles/ruby_expert.md`) or a path to a file (`-r ./roles/reviewer.md`). With `--chat`, the role becomes part of the session's system prompt. Outside chat, aia puts the role before the prompt you specify. If you give only a role, as in `aia -r tutor`, aia sends the role file's contents to the model as the prompt.
+
+Without `--fuzzy`, a missing role file stops aia with `Role file not found`. If you gave a role ID, aia also lists any available roles. With `--fuzzy`, aia leaves a missing role to the role picker. See [Roles & Skills](../everyday/roles-and-skills.md).
 
 | Default | Config key | Env |
 |---|---|---|
