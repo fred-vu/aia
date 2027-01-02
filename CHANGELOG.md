@@ -11,27 +11,21 @@
 
 ## [2.6.4] - 2026-12-17
 
-Top-level `debug` and `verbose` in a prompt's front matter, a prompts directory that can change during a session, and `robot_lab` 0.6.3 as the minimum.
+The first release since 2.1.0 adds saved sessions (`--session`, `--resume`,
+`/session` and `/new`), learnings (`/learn`, `/learnings` and `/forget`),
+and robot guards through the `robot:` config section and the `--max-tool-rounds`,
+`--token-budget`, `--cost-budget` and `--auto-compact` flags. It also adds
+`/compact`, `/search`, hooks, `--json` listings and support for optional
+robot_lab extension gems. Among the fixes, `--tokens`, `--cost` and `/cost`
+report accurate totals again under ruby_llm 2.
+
+Two changes may affect scripts. The `aia` and `llm` logs now go to stderr by
+default, and the `recruit_robot` and `reskill_robot` tools reject skill ids
+written as filesystem paths.
 
 ### Added
 
 - **`debug` and `verbose` at the top level of a prompt's front matter.** `debug: true` and `verbose: true` (or `false`) set `flags.debug` and `flags.verbose`, as `config: flags: debug:` already did; before, the top-level keys were ignored without a message. A value that is not `true` or `false` stops AIA with an error, and so does setting the same flag both at the top level and under `config:`. The log level and the `--verbose` narration of robot activity are still set only when AIA starts (#146).
-
-### Fixed
-
-- **A prompts directory changed during a session is used at once.** `/config prompts.dir DIR`, or `config: prompts: dir:` in a prompt's front matter, changed the setting but prompts and roles were still read from the directory AIA started with, because the prompt handler and PromptManager each kept their own copy. `prompts.dir` is now the only copy: it is read on every lookup, and PromptManager is pointed at it before every parse, which also undoes robot_lab resetting it (#147).
-- A front matter key set at the top level and set to `false` under `config:` (for example `shell: true` with `config: flags: shell: false`) is now reported as a `Conflict:`. The check used to miss a `false` value.
-
-### Changed
-
-- Requires `robot_lab` 0.6.3 or newer (adds the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
-
-## [2.2.0] - 2026-11-18
-
-Mostly bug fixes. Highlights: `--tokens`, `--cost` and `/cost` report real numbers again under ruby_llm 2, and stdio MCP servers start under ruby_llm 2.2. Each robot in a multi-model run gets settings for its own model. A prompt with parameters runs from cron or CI with no terminal. `/verify` takes an optional temperature delta. Two changes may affect scripts: the `aia` and `llm` logs now go to stderr by default, and the `recruit_robot` and `reskill_robot` tools refuse skill ids written as filesystem paths.
-
-### Added
-
 - **Robot guards: a `robot:` config section.** `robot.auto_compact` (`none` | `context_window`), `robot.compact_threshold`, `robot.context_window`, `robot.max_tool_rounds`, `robot.doom_loop_threshold`, `robot.token_budget` and `robot.cost_budget` are passed to robot_lab's `RunConfig`. Every key is off by default, and with no `robot:` settings the run config aia builds is unchanged. Environment variables follow the usual form (`AIA_ROBOT__MAX_TOOL_ROUNDS`), and a prompt sets them under `config: robot:` in its front matter. An invalid value (an unknown `auto_compact` mode, a threshold outside 0–1, a zero or negative budget) stops aia with a one-line error. `auto_compact: off` (or `no`, `false`) means `none`.
 - **`--[no-]auto-compact`, `--max-tool-rounds N`, `--token-budget N` and `--cost-budget DOLLARS`.** Command-line forms of the guards. `--auto-compact` sets `robot.auto_compact` to `context_window` and takes no value, so a prompt id can follow it.
 - **The guards reach every robot aia builds.** The chief, the robots of a multi-model session and their synthesizer, `/add_recruit` and `recruit_robot` recruits, `/spawn` specialists, the `/verify` verifiers and reconciler, the concurrent MCP workers, and the short-lived robots of `/decompose`, `/orchestrate` and the TrakFlow foreman. Each robot keeps its own count, so a budget limits each robot separately. Rebuilding the crew (`/model`) also rebuilds the foreman.
@@ -65,6 +59,8 @@ Mostly bug fixes. Highlights: `--tokens`, `--cost` and `/cost` report real numbe
 
 ### Fixed
 
+- **A prompts directory changed during a session is used at once.** `/config prompts.dir DIR`, or `config: prompts: dir:` in a prompt's front matter, changed the setting but prompts and roles were still read from the directory AIA started with, because the prompt handler and PromptManager each kept their own copy. `prompts.dir` is now the only copy: it is read on every lookup, and PromptManager is pointed at it before every parse, which also undoes robot_lab resetting it (#147).
+- A front matter key set at the top level and set to `false` under `config:` (for example `shell: true` with `config: flags: shell: false`) is now reported as a `Conflict:`. The check used to miss a `false` value.
 - **Concurrent MCP in chat honors `concurrency.threshold`.** In chat, the concurrent MCP mode ran as soon as the selected servers formed two independent groups, whatever `concurrency.threshold` (`AIA_CONCURRENCY__THRESHOLD`) said; only prompt and pipeline runs read the setting. Both paths now decide through one `MCPGrouper.concurrent_groups`, so with `threshold: 3` a chat turn with two server groups runs normally, as a pipeline step already did.
 - **A failed MCP server is reported even when Ruby warnings are off.** When stderr is not a terminal, aia prints `WARNING: MCP server 'NAME' failed to connect: ...` because the connection spinner draws nothing. The message went through `Kernel#warn`, which prints nothing when `$VERBOSE` is nil, so with `RUBYOPT=-W0` (or `ruby -W0`) a server that failed to connect went unreported. It is now written to `$stderr` directly.
 
@@ -114,6 +110,7 @@ Mostly bug fixes. Highlights: `--tokens`, `--cost` and `/cost` report real numbe
 
 ### Changed
 
+- Requires `robot_lab` 0.6.3 or newer, which binds each tool in a robot's `local_tools` to that robot on every run.
 - **The `aia` and `llm` logs go to stderr by default.** `logger.aia.file` and `logger.llm.file` defaulted to `STDOUT`, and so did a logger with no `file`, so a warning such as `Role file not found` landed at the top of `aia ... > out.txt` or in the next command of a pipe. Both now default to `STDERR`, which keeps standard output for the answer. To get the old behavior, set `logger.aia.file: STDOUT` / `logger.llm.file: STDOUT` (or `AIA_LOGGER__AIA__FILE=STDOUT`), or send every log to a file with `--log-to FILE`. Fixes #240.
 - **`TurnState#clear!` and `#clear_exclusive_flags!` share one body.** The two methods held identical copies of the flag resets, so every new mode flag had to be added to both. `clear!` now calls `clear_exclusive_flags!`. Behavior is unchanged. Fixes #242.
 - **`SpawnHandler` reuses `Crew.model_opts`.** Its private copy of the model/provider override helper was identical to `Crew.model_opts` and is removed; `/spawn` behavior is unchanged. Fixes #181.
