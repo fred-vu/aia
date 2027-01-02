@@ -197,6 +197,7 @@ Implement a schema registry with event-driven synchronization...
     - [MCP Server Configuration](#mcp-server-configuration)
       - [Configuration Format](#configuration-format)
       - [Configuration Options](#configuration-options)
+      - [Tool Approval and Input Requests](#tool-approval-and-input-requests)
       - [Example: GitHub MCP Server](#example-github-mcp-server)
       - [Example: Hierarchical Temporal Memory (HTM)](#example-hierarchical-temporal-memory-htm)
       - [Example: Multiple MCP Servers](#example-multiple-mcp-servers)
@@ -414,6 +415,7 @@ The configuration schema is defined in [defaults.yml](lib/aia/config/defaults.ym
 | `flags.thinking` | `--[no-]thinking` | `false` | `AIA_FLAGS__THINKING` |
 | `flags.consensus` | `--[no-]consensus` | `false` | `AIA_FLAGS__CONSENSUS` |
 | `flags.speak` | `--speak` | `false` | `AIA_FLAGS__SPEAK` |
+| `flags.paint` | `--paint` (generate an image instead of text) | `false` | `AIA_FLAGS__PAINT` |
 | `flags.shell` | | `true` | `AIA_FLAGS__SHELL` |
 | `flags.erb` | | `true` | `AIA_FLAGS__ERB` |
 | `flags.no_mcp` | `--no-mcp` | `false` | `AIA_FLAGS__NO_MCP` |
@@ -423,6 +425,7 @@ The configuration schema is defined in [defaults.yml](lib/aia/config/defaults.ym
 | Config Path | CLI Options | Default | Environment Variable |
 |-------------|-------------|---------|---------------------|
 | `models` | `-m`, `--model` | `gpt-4o-mini` | `AIA_MODEL` |
+| | `--list-providers` (list registered RubyLLM providers and exit) | | |
 | `llm.temperature` | `-t`, `--temperature` | `0.7` | `AIA_LLM__TEMPERATURE` |
 | `llm.max_tokens` | `--max-tokens` | `32767` | `AIA_LLM__MAX_TOKENS` |
 | `llm.top_p` | `--top-p` | `~` (unset) | `AIA_LLM__TOP_P` |
@@ -464,6 +467,7 @@ The configuration schema is defined in [defaults.yml](lib/aia/config/defaults.ym
 | Config Path | CLI Options | Default | Environment Variable |
 |-------------|-------------|---------|---------------------|
 | `prompts.dir` | `--prompts-dir` | `~/.prompts` | `AIA_PROMPTS__DIR` |
+| `skills.dir` | `--skills-dir` | `~/.prompts/skills` | `AIA_SKILLS__DIR` |
 | `prompts.extname` | | `.md` | `AIA_PROMPTS__EXTNAME` |
 | `prompts.roles_prefix` | `--roles-prefix` | `roles` | `AIA_PROMPTS__ROLES_PREFIX` |
 | `prompts.role` | `-r`, `--role` | | `AIA_PROMPTS__ROLE` |
@@ -487,9 +491,10 @@ The configuration schema is defined in [defaults.yml](lib/aia/config/defaults.ym
 | Config Path | CLI Options | Default | Environment Variable |
 |-------------|-------------|---------|---------------------|
 | `audio.voice` | `--voice` | `~` (system default) | `AIA_AUDIO__VOICE` |
-| `audio.speak_command` | | `say` (macOS TTS) | `AIA_AUDIO__SPEAK_COMMAND` |
+| `audio.speak_command` | `--speak-command` | `say` (macOS TTS) | `AIA_AUDIO__SPEAK_COMMAND` |
 | `audio.speech_model` | `--sm`, `--speech-model` | `~` (unset) | `AIA_AUDIO__SPEECH_MODEL` |
 | `audio.transcription_model` | `--tm`, `--transcription-model` | `~` (unset) | `AIA_AUDIO__TRANSCRIPTION_MODEL` |
+| `image.model` | `--im`, `--image-model` | `gpt-image-1` | `AIA_IMAGE__MODEL` |
 | `image.size` | `--is`, `--image-size` | `1024x1024` | `AIA_IMAGE__SIZE` |
 | `image.quality` | `--iq`, `--image-quality` | `standard` | `AIA_IMAGE__QUALITY` |
 | `image.style` | `--style`, `--image-style` | `vivid` | `AIA_IMAGE__STYLE` |
@@ -502,6 +507,7 @@ The configuration schema is defined in [defaults.yml](lib/aia/config/defaults.ym
 | `tools.allowed` | `--at`, `--allowed-tools` | | `AIA_TOOLS__ALLOWED` |
 | `tools.rejected` | `--rt`, `--rejected-tools` | | `AIA_TOOLS__REJECTED` |
 | `mcp_servers` | | `[]` | |
+| `concurrency.auto` | `--concurrent-auto` (run independent MCP servers in parallel) | `false` | `AIA_CONCURRENCY__AUTO` |
 | `mcp_use` | `--mu`, `--mcp-use` | | `AIA_MCP_USE` |
 | `mcp_skip` | `--ms`, `--mcp-skip` | | `AIA_MCP_SKIP` |
 | | `--mcp FILE` | | |
@@ -556,7 +562,8 @@ Directives are special commands in prompt files and chat sessions that begin wit
 
 | Directive | Aliases | Description | Example |
 |-----------|---------|-------------|---------|
-| `/include` | | Insert file contents | `/include path/to/file.txt` |
+| `/include` | | Include and render another prompt file | `/include header.md` |
+| `/insert` | `/read` | Insert a file's raw contents | `/insert path/to/file.txt` |
 | `/paste` | `/clipboard` | Insert clipboard contents | `/paste` |
 | `/webpage` | `/web`, `/website` | Fetch and insert a webpage's text content | `/webpage https://example.com` |
 | `/skill` | | Include an AIA skill from the skills directory | `/skill code-quality` |
@@ -582,6 +589,10 @@ Directives are special commands in prompt files and chat sessions that begin wit
 | `/decompose` | | Decompose prompt into **fully independent**, concurrent sub-tasks; runs normally if tasks cannot all run in parallel | `/decompose` |
 | `/debate` | | Multi-round debate between robots | `/debate` |
 | `/spawn` | | Spawn a specialist robot for a domain-specific question | `/spawn ruby-expert` |
+| `/add_recruit` | `/add` | Recruit a robot into the crew | `/add_recruit critic anthropic/claude-sonnet-4-6 You are a design critic.` |
+| `/drop_recruit` | `/drop` | Remove a robot from the crew | `/drop_recruit critic` |
+| `/reskill` | | Reset a crew member and assign new skills | `/reskill critic skill:code-review` |
+| `/orchestrate` | `/orch` | Use an orchestrator, lead agents and specialists for the next prompt | `/orchestrate` |
 | `/delegate` | `/del` | Delegate a subtask via TrakFlow | `/delegate` |
 
 #### Prompt Workflows
@@ -621,6 +632,7 @@ Prompt sequencing is not driven by chat directives. Chain prompts with the
 | `/compare` | `/cmp` | Compare responses from multiple models | `/compare` |
 | `/cost` | | Dump per-turn cost/token metrics as CSV | `/cost` |
 | `/tools` | | Show available tools (optional name filter) | `/tools` or `/tools github` |
+| `/plugins` | | List loaded plugins | `/plugins` |
 | `/mcp` | | Show MCP server connection status | `/mcp` |
 | `/robots` | | Show active robot and network configuration | `/robots` |
 | `/robot` | | Display ASCII robot art with version info | `/robot` |
@@ -650,8 +662,8 @@ Your prompt content here...
 #### Dynamic Content Examples
 
 ```bash
-# Include file contents
-/include ~/project/README.md
+# Insert raw file contents
+/insert ~/project/README.md
 
 # Paste clipboard contents
 /paste
@@ -1618,7 +1630,7 @@ Usage: `aia code_review mycode.rb`
 /config model = gpt-4o-mini
 
 Raw meeting notes:
-/include [NOTES_FILE]
+/insert [NOTES_FILE]
 
 Please clean up and structure these meeting notes.
 ```
