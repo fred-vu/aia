@@ -109,27 +109,30 @@ One of AIA's most powerful features is the ability to send a single prompt to mu
 aia --chat -m gpt-4o,claude-sonnet-4-6,gemini-2.5-pro --tokens --cost
 ```
 
-**Example output:**
+Ask “What's the best approach for handling database migrations in a microservices architecture?” The example below uses illustrative timings and usage figures.
+
 ```
-You: What's the best approach for handling database migrations in a microservices architecture?
+AI:
+   **Tobor [gpt-4o]** (2.1s):
+   Use a versioned migration strategy with backward compatibility...
 
-from: gpt-4o
-Use a versioned migration strategy with backward compatibility...
+   **Lyric [claude-sonnet-4-6]** (3.4s):
+   Consider the Expand-Contract pattern for zero-downtime migrations...
 
-from: claude-sonnet-4-6
-Consider the Expand-Contract pattern for zero-downtime migrations...
-
-from: gemini-2.5-pro
-Implement a schema registry with event-driven synchronization...
-
-┌─────────────────────────────────────────────────────────────────┐
-│ Model               │ Input Tokens │ Output Tokens │ Cost      │
-├─────────────────────────────────────────────────────────────────┤
-│ gpt-4o              │ 156          │ 342           │ $0.0089   │
-│ claude-sonnet-4-6   │ 156          │ 418           │ $0.0063   │
-│ gemini-2.5-pro      │ 156          │ 387           │ $0.0041   │
-└─────────────────────────────────────────────────────────────────┘
+   **Atlas [gemini-2.5-pro]** (2.8s):
+   Implement a schema registry with event-driven synchronization...
 ```
+
+**Multi-Model Token Usage**
+
+| Model | Input | Output | Total | Cost | x1000 | Time | Sim |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| gpt-4o | 156 | 342 | 498 | $0.00890 | $8.90 | 2.1s | ref |
+| claude-sonnet-4-6 | 156 | 418 | 574 | $0.00630 | $6.30 | 3.4s | 42.0% |
+| gemini-2.5-pro | 156 | 387 | 543 | $0.00410 | $4.10 | 2.8s | 18.0% |
+| TOTAL | 468 | 1147 | 1615 | $0.01930 | $19.30 | 3.4s | |
+
+In chat, `Sim` compares each answer with the first (`ref`). The total time is the longest individual response time.
 
 **Why this matters:**
 - **Compare reasoning approaches** - See how different models tackle the same problem
@@ -784,12 +787,15 @@ Use the `--consensus` flag to have the primary model (first in the list) synthes
 aia my_prompt -m gpt-4o-mini,gpt-3.5-turbo,gpt-5-mini --consensus
 ```
 
-**Consensus Output Format:**
+**Example synthesis** (shown after the individual responses)
+
 ```
-from: gpt-4o-mini (consensus)
-Based on the insights from multiple AI models, here is a comprehensive answer that
-incorporates the best perspectives and resolves any contradictions...
+   **Weaver [consensus]** (2.3s):
+   Based on the insights from multiple AI models, here is a comprehensive answer that
+   incorporates the best perspectives and resolves any contradictions...
 ```
+
+Weaver uses the first model (`gpt-4o-mini` here). The label in brackets identifies the consensus task.
 
 #### Individual Responses Mode
 
@@ -803,17 +809,21 @@ aia my_prompt -m gpt-4o-mini,gpt-3.5-turbo,gpt-5-mini
 aia my_prompt -m gpt-4o-mini,gpt-3.5-turbo --no-consensus
 ```
 
-**Individual Responses Output Format:**
-```
-from: gpt-4o-mini
-Response from the first model...
+**Example output**
 
-from: gpt-3.5-turbo
-Response from the second model...
-
-from: gpt-5-mini
-Response from the third model...
 ```
+AI:
+   **Tobor [gpt-4o-mini]** (1.2s):
+   Response from the first model...
+
+   **Dash [gpt-3.5-turbo]** (1.5s):
+   Response from the second model...
+
+   **Flare [gpt-5-mini]** (2.0s):
+   Response from the third model...
+```
+
+Each heading gives the robot name, the task ID in brackets and the elapsed time when available.
 
 #### Model Information
 
@@ -928,17 +938,26 @@ aia my_prompt -m gpt-4o,claude-sonnet-4-6 --cost
 aia --chat -m gpt-4o,claude-sonnet-4-6,gemini-2.5-pro --cost
 ```
 
-**Token Usage Output:**
-```
-from: gpt-4o
-Here's my analysis of the code...
+**Example batch output with `--cost`** (illustrative values)
 
-from: claude-sonnet-4-6
-Looking at this code, I notice...
-
-Tokens: gpt-4o: input=245, output=312 | claude-sonnet-4-6: input=245, output=287
-Cost: gpt-4o: $0.0078 | claude-sonnet-4-6: $0.0045 | Total: $0.0123
 ```
+AI:
+   **Tobor [gpt-4o]** (2.4s):
+   Here's my analysis of the code...
+
+   **Lyric [claude-sonnet-4-6]** (1.8s):
+   Looking at this code, I notice...
+```
+
+**Multi-Model Token Usage**
+
+| Model | Input | Output | Total | Cost | x1000 | Time |
+|---|---:|---:|---:|---:|---:|---:|
+| gpt-4o | 245 | 312 | 557 | $0.00780 | $7.80 | 2.4s |
+| claude-sonnet-4-6 | 245 | 287 | 532 | $0.00450 | $4.50 | 1.8s |
+| TOTAL | 490 | 599 | 1089 | $0.01230 | $12.30 | 2.4s |
+
+`--cost` adds `Cost` and `x1000` to the `--tokens` table. The `x1000` column estimates the cost of 1,000 turns at the same usage. If pricing is unavailable, both cells show `N/A` for that model.
 
 **Use Cases for Token/Cost Tracking:**
 - **Budget management** - Monitor API costs in real-time during development
@@ -1201,15 +1220,15 @@ Assign different roles to different models using inline `model=role` syntax:
 # Save "Review the attached document." in ~/.prompts/review.md
 aia review --model gpt-4o=architect,claude-sonnet-4-6=security,gemini-2.5-pro=performance design_doc.md
 
-# Output shows each model with its role:
-# from: gpt-4o (architect)
-# The proposed microservices architecture provides good separation...
+# The responses follow the role assignments above.
+#    **Tobor [gpt-4o]** (2.1s):
+#    The proposed microservices architecture provides good separation...
 #
-# from: claude (security)
-# I'm concerned about the authentication flow between services...
+#    **Lyric [claude-sonnet-4-6]** (3.4s):
+#    I'm concerned about the authentication flow between services...
 #
-# from: gemini (performance)
-# The database access pattern could become a bottleneck...
+#    **Atlas [gemini-2.5-pro]** (2.8s):
+#    The database access pattern could become a bottleneck...
 ```
 
 **Multiple Perspectives** (Same Model, Different Roles):
@@ -1218,15 +1237,15 @@ aia review --model gpt-4o=architect,claude-sonnet-4-6=security,gemini-2.5-pro=pe
 # Get optimistic, pessimistic, and realistic views
 aia review --model gpt-4o=optimist,gpt-4o=pessimist,gpt-4o=realist business_plan.md
 
-# Output shows instance numbers:
-# from: gpt-4o #1 (optimist)
-# This market opportunity is massive...
+# The second and third tasks get #2 and #3 suffixes.
+#    **Tobor [gpt-4o]** (1.2s):
+#    This market opportunity is massive...
 #
-# from: gpt-4o #2 (pessimist)
-# The competition is fierce and our runway is limited...
+#    **Flash [gpt-4o#2]** (1.5s):
+#    The competition is fierce and our runway is limited...
 #
-# from: gpt-4o #3 (realist)
-# Given our current team size, we should focus on MVP first...
+#    **Flash2 [gpt-4o#3]** (2.0s):
+#    Given our current team size, we should focus on MVP first...
 ```
 
 **Mixed Role Assignment:**
@@ -1241,18 +1260,17 @@ aia --model gpt-4o=architect,claude,gemini=performance --role security design.md
 
 **Discovering Available Roles:**
 
-```bash
-# List all available role files
-aia --list-roles
+`aia --list-roles` prints a Markdown heading and a front matter table for each role. For example, with `description: Reviews designs` in the front matter of `~/.prompts/roles/architect.md`, the listing includes:
 
-# Output:
-# Available roles in ~/.prompts/roles:
-#   - architect
-#   - performance
-#   - security
-#   - code_reviewer
-#   - specialized/senior_architect  # nested paths supported
 ```
+## architect
+
+| Key | Value |
+|-----|-------|
+| description | Reviews designs |
+```
+
+Use `aia --list-roles --json` to get the same catalog as JSON, including each role's ID, file path and front matter.
 
 **Role Organization:**
 
@@ -1548,12 +1566,10 @@ Available Tools (filtered by 'github')
 
 #### Troubleshooting MCP Servers
 
-If an MCP server fails to load, AIA will display a warning:
+If a server fails to connect, check the `MCP:` line in the startup banner for its name after `FAILED:`. The MCP log (`~/.config/aia/logs/mcp.log` by default) records the error. When stderr is redirected or piped, AIA also prints a warning there. For example:
 
 ```
-WARNING: MCP server 'github' command not found: github-mcp-server
-WARNING: MCP server entry missing name or command: {...}
-ERROR: Failed to load MCP server 'filesystem': Connection timeout
+WARNING: MCP server 'github' failed to connect: timed out after 30s
 ```
 
 **Common Issues:**
@@ -1591,7 +1607,7 @@ The above examples show the shared_tools being used within an interactive chat s
 
 ## Examples & Tips
 
-For a hands-on introduction, see the [examples/](examples/) directory. It contains 20 progressive demo scripts that walk through AIA's batch mode features — from basic prompts through pipelines, multi-model comparison, tools, and MCP servers. Each script is self-contained and runnable with a local Ollama model.
+For a hands-on introduction, see the [examples/](examples/) directory. It contains 31 numbered demo scripts that walk through AIA's batch mode features — from basic prompts through pipelines, multi-model comparison, tools, and MCP servers. Each script is self-contained and runnable with a local Ollama model.
 
 ### Practical Examples
 
@@ -1706,7 +1722,7 @@ Usage: `aia ad_hoc` - perfect for any quick one-shot question without cluttering
 export AIA_PROMPTS__DIR=~/.prompts
 export AIA_OUTPUT__FILE=./temp.md
 export AIA_MODEL=gpt-4o-mini
-export AIA_FLAGS__VERBOSE=true  # Shows spinner while waiting for LLM response
+export AIA_FLAGS__VERBOSE=true  # Narrates robot activity, including model and tool calls
 
 alias chat='aia --chat'
 ask() { echo "$1" | aia --no-output; }
